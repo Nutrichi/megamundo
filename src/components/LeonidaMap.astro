@@ -718,7 +718,7 @@ const config = {
             panel.hidden = !yes;
             toggle.setAttribute('aria-expanded', String(yes));
           };
-          toggle.addEventListener('click', () => open(panel.hidden));
+          toggle.addEventListener('click', () => open(panel.hidden !== false));
           box.querySelector('.mm-places__close')!.addEventListener('click', () => open(false));
           box.addEventListener('change', (event) => {
             const input = event.target as HTMLInputElement;

@@ -15,6 +15,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getRegions } from '../../../../lib/regions';
 import { getCharacters } from '../../../../lib/characters';
+import { getMissions, youtubeId } from '../../../../lib/missions';
 import * as map from '../../../../data/map';
 import { locales, type Locale } from '../../../../i18n/ui';
 import {
@@ -34,6 +35,7 @@ export const GET: APIRoute = async ({ params, site }) => {
 
   const regions = await getRegions(lang);
   const characters = await getCharacters(lang);
+  const missions = await getMissions(lang);
 
   return jsonResponse({
     schema: API_SCHEMA,
@@ -72,6 +74,23 @@ export const GET: APIRoute = async ({ params, site }) => {
       labelAt: region.labelAt ?? null,
       url: absolute(region.href, base),
       paragraphs: paragraphsOf(region.entry.body),
+    })),
+    /* Sinds 4 december 2026 (app 1.4). Oudere apps negeren dit veld. */
+    missions: missions.map((mission) => ({
+      slug: mission.slug,
+      number: mission.number,
+      chapter: mission.chapter,
+      chapterName: mission.chapterName,
+      title: mission.title,
+      description: mission.description,
+      url: absolute(mission.href, base),
+      people: mission.people.map((person) => ({
+        name: person.name,
+        slug: person.href ? person.href.split('/').filter(Boolean).pop() : null,
+      })),
+      video: mission.video ?? null,
+      youtubeId: youtubeId(mission.video) ?? null,
+      paragraphs: paragraphsOf(mission.entry.body),
     })),
     characters: await Promise.all(characters.map(async (character) => ({
       slug: character.slug,

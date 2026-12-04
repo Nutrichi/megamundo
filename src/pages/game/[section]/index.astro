@@ -10,6 +10,8 @@
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CharactersLayout from '../../../layouts/CharactersLayout.astro';
+import MissionsLayout from '../../../layouts/MissionsLayout.astro';
+import { getMissionSlugs } from '../../../lib/missions';
 import LeonidaMap from '../../../components/LeonidaMap.astro';
 import RegionList from '../../../components/RegionList.astro';
 import { getRegions } from '../../../lib/regions';
@@ -26,6 +28,7 @@ export async function getStaticPaths() {
   return [
     ...(regions.length > 0 ? [{ params: { section: 'map' } }] : []),
     ...(characters.length > 0 ? [{ params: { section: 'characters' } }] : []),
+    ...((await getMissionSlugs()).length > 0 ? [{ params: { section: 'missions' } }] : []),
   ];
 }
 
@@ -52,6 +55,8 @@ const jsonLd = {
 
 {section === 'characters' ? (
   <CharactersLayout locale={locale} />
+) : section === 'missions' ? (
+  <MissionsLayout locale={locale} />
 ) : (
   <BaseLayout locale={locale} title={t('map.title')} description={t('map.description')} fixedHeight>
     <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(jsonLd)} />

@@ -128,6 +128,20 @@ const game = defineCollection({
        * personages; laag getal staat bovenaan.
        */
       order: z.number().default(99),
+
+      /*
+       * De velden hieronder horen bij een missie (`section: missions`, sinds
+       * 4 december 2026). `order` is het nummer in het verhaal (1 tot 91).
+       */
+
+      /** Het hoofdstuk, 1 tot 5. */
+      chapter: z.number().int().min(1).optional(),
+      /** De naam van het hoofdstuk zoals de game hem noemt (Engels). */
+      chapterName: z.string().optional(),
+      /** Slugs van personages (section characters) of losse namen. */
+      people: z.array(z.string()).default([]),
+      /** De video van Nutri bij deze missie, zodra die er is (YouTube-URL). */
+      video: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional()),
     }),
 });
 

@@ -1,0 +1,163 @@
+---
+/*
+ * De pagina van één missie (/game/missions/<slug>), sinds 4 december 2026.
+ * Nummer en hoofdstuk, de tekst, de personages (een link als er een
+ * personagepagina is), de video van de missie zodra die in `video:` staat
+ * (zoals §14.2.2: geen script en geen beeld van YouTube voor de klik, daarna
+ * youtube-nocookie), en vorige en volgende missie.
+ */
+import type { Mission } from '../lib/missions';
+import { getMissions, youtubeId } from '../lib/missions';
+import type { Locale } from '../i18n/ui';
+import { localizePath, useTranslations } from '../i18n/utils';
+import { render } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { breadcrumbJsonLd } from '../lib/structured-data';
+
+interface Props {
+  mission: Mission;
+  locale: Locale;
+}
+
+const { mission, locale } = Astro.props;
+const t = useTranslations(locale);
+const { Content } = await render(mission.entry);
+const all = await getMissions(locale);
+const prev = all.find((m) => m.number === mission.number - 1);
+const next = all.find((m) => m.number === mission.number + 1);
+const video = youtubeId(mission.video);
+
+const home = localizePath('', locale);
+const listPath = localizePath('game/missions', locale);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: mission.title,
+      description: mission.description,
+      inLanguage: locale,
+      about: { '@type': 'VideoGame', name: 'Grand Theft Auto VI' },
+      ...(video ? { video: { '@type': 'VideoObject', name: mission.title, embedUrl: `https://www.youtube-nocookie.com/embed/${video}`, thumbnailUrl: `https://i.ytimg.com/vi/${video}/hqdefault.jpg`, uploadDate: '2026-12-04' } } : {}),
+    },
+    breadcrumbJsonLd(
+      [
+        { name: t('crumb.home'), path: home },
+        { name: t('missions.title'), path: listPath },
+        { name: mission.title, path: Astro.url.pathname },
+      ],
+      Astro.site,
+    ),
+  ],
+};
+---
+
+<BaseLayout locale={locale} title={`${mission.title} - ${t('missions.number').replace('{n}', String(mission.number))}`} description={mission.description} compactCountdown>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(jsonLd)} />
+
+  <article class="mm-mission" data-pagefind-body>
+    <nav class="mm-crumb" aria-label={t('crumb.label')} data-pagefind-ignore>
+      <a href={home}>{t('crumb.home')}</a>
+      <span aria-hidden="true">/</span>
+      <a href={listPath}>{t('missions.title')}</a>
+    </nav>
+
+    <p class="mm-mission__kicker">
+      <span>{t('missions.number').replace('{n}', String(mission.number))}</span>
+      <span aria-hidden="true">·</span>
+      <span>{t('missions.chapter').replace('{n}', String(mission.chapter))}: {mission.chapterName}</span>
+    </p>
+    <h1 class="mm-mission__title">{mission.title}</h1>
+
+    {video ? (
+      <div class="mm-mission__video" data-mission-video={video} data-title={mission.title}>
+        <button type="button" class="mm-mission__play">
+          <span class="mm-mission__playicon" aria-hidden="true">▶</span>
+          <span>{mission.title}</span>
+        </button>
+      </div>
+    ) : (
+      <p class="mm-mission__soon" data-pagefind-ignore>{t('missions.videoSoon')}</p>
+    )}
+
+    <div class="mm-prose">
+      <Content />
+    </div>
+
+    {mission.people.length > 0 && (
+      <p class="mm-mission__people">
+        <span class="mm-mission__label">{t('missions.people')}</span>
+        {mission.people.map((person, i) => (
+          <>{i > 0 && ', '}{person.href ? <a href={person.href}>{person.name}</a> : person.name}</>
+        ))}
+      </p>
+    )}
+
+    <nav class="mm-mission__pager" data-pagefind-ignore>
+      {prev ? <a href={prev.href}><small>{t('missions.prev')}</small>{prev.number}. {prev.title}</a> : <span />}
+      {next ? <a href={next.href} class="is-next"><small>{t('missions.next')}</small>{next.number}. {next.title}</a> : <span />}
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  /* Pas na een klik komt YouTube op de pagina (§14.2.2). */
+  document.querySelectorAll<HTMLElement>('[data-mission-video]').forEach((box) => {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${box.dataset.missionVideo}?autoplay=1&rel=0`;
+      frame.title = box.dataset.title ?? '';
+      frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.replaceChildren(frame);
+    });
+  });
+</script>
+
+<style>
+  .mm-mission { max-width: 760px; margin: 0 auto; padding: 8px 0 40px; }
+  .mm-crumb { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; color: var(--mm-muted); }
+  .mm-crumb a:hover { color: var(--mm-ink); }
+  .mm-mission__kicker {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    font-family: var(--mm-display); letter-spacing: .12em; font-size: 14px;
+    color: var(--mm-accent-cyan); margin-bottom: 4px;
+  }
+  .mm-mission__title { font-size: 44px; line-height: 1.02; margin: 0 0 18px; text-shadow: var(--mm-glow-h1); }
+  .mm-mission__video { aspect-ratio: 16 / 9; border-radius: var(--mm-r-card); overflow: hidden; border: 1px solid var(--mm-border); margin-bottom: 20px; }
+  .mm-mission__video :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .mm-mission__play {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: var(--mm-raised); color: var(--mm-ink);
+    font-family: var(--mm-display); font-size: 22px; letter-spacing: .08em; cursor: pointer;
+  }
+  .mm-mission__playicon {
+    width: 64px; height: 64px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--mm-accent-pink); color: #fff; font-size: 22px;
+  }
+  .mm-mission__soon {
+    padding: 14px 16px; margin-bottom: 20px;
+    border: 1px dashed var(--mm-border); border-radius: var(--mm-r-card);
+    font-size: 14px; color: var(--mm-muted);
+  }
+  .mm-prose { display: flex; flex-direction: column; gap: 14px; font-size: 17.5px; line-height: 1.7; color: var(--mm-body); }
+  .mm-mission__people { margin-top: 20px; font-size: 15px; color: var(--mm-body); }
+  .mm-mission__label { font-family: var(--mm-display); letter-spacing: .14em; color: var(--mm-accent-cyan); margin-right: 10px; }
+  .mm-mission__people a, .mm-prose :global(a) { color: var(--mm-accent-cyan); text-decoration: underline; text-underline-offset: 3px; }
+  .mm-mission__pager {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--mm-border);
+  }
+  .mm-mission__pager a { display: flex; flex-direction: column; gap: 2px; font-size: 14.5px; color: var(--mm-ink); }
+  .mm-mission__pager a:hover { color: var(--mm-accent-cyan); }
+  .mm-mission__pager small { font-size: 11.5px; color: var(--mm-muted); text-transform: uppercase; letter-spacing: .08em; }
+  .mm-mission__pager .is-next { text-align: right; align-items: flex-end; }
+  @media (max-width: 899px) {
+    .mm-mission__title { font-size: 32px; }
+    .mm-prose { font-size: 16.5px; }
+  }
+</style>

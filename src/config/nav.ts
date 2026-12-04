@@ -27,6 +27,7 @@ export type GameSection = (typeof gameSections)[number];
 const gameSectionKeys: Partial<Record<GameSection, UIKey>> = {
   map: 'nav.map',
   characters: 'nav.characters',
+  missions: 'nav.missions',
 };
 
 export type NavItem = {

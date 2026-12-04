@@ -39,8 +39,8 @@ export const ui = {
      * op zoeken, en daar wint het Arabische cijfer (Nutri, 15 september 2026).
      * SCHRIJFSTIJL.md §6 blijft gelden voor alle lopende tekst. */
     'site.homeTitle': 'Megamundo - GTA 6 News Hub',
-    'site.description': 'An independent GTA fansite counting down to Grand Theft Auto VI.',
-    'site.tagline': 'An independent fansite for Grand Theft Auto, counting down to GTA VI.',
+    'site.description': 'An independent GTA fansite with news about Grand Theft Auto VI.',
+    'site.tagline': 'An independent fansite for Grand Theft Auto, with news about GTA VI.',
     'site.disclaimer':
       'Independent fansite. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. All trademarks belong to their owners.',
 
@@ -91,19 +91,8 @@ export const ui = {
     'theme.day': 'Day',
     'theme.toggle': 'Switch between the night and day theme',
 
-    'countdown.label': 'GTA VI — 19.11.2026',
-    'countdown.suffix': 'UNTIL GTA VI',
-    'countdown.days': 'D',
-    'countdown.hours': 'H',
-    'countdown.minutes': 'M',
-    'countdown.daysOne': 'day',
-    'countdown.daysMany': 'days',
-    'countdown.hoursOne': 'hour',
-    'countdown.hoursMany': 'hours',
-    'countdown.minutesOne': 'minute',
-    'countdown.minutesMany': 'minutes',
-    'countdown.aria':
-      '{d} {du}, {h} {hu} and {m} {mu} until the release of GTA VI on 19 November 2026',
+    'release.out': 'OUT NOW',
+    'release.aria': 'GTA VI has been out since 19 November 2026',
 
     'footer.copyright': '© {y} megamundo.be',
     'footer.youtube': 'YouTube',
@@ -201,8 +190,8 @@ export const ui = {
 
   nl: {
     'site.homeTitle': 'Megamundo - GTA 6-nieuwshub',
-    'site.description': 'Een onafhankelijke GTA-fansite die aftelt naar Grand Theft Auto VI.',
-    'site.tagline': 'Een onafhankelijke fansite over Grand Theft Auto, aftellend naar GTA VI.',
+    'site.description': 'Een onafhankelijke GTA-fansite met nieuws over Grand Theft Auto VI.',
+    'site.tagline': 'Een onafhankelijke fansite over Grand Theft Auto, met nieuws over GTA VI.',
     'site.disclaimer':
       'Onafhankelijke fansite. Geen band met Rockstar Games of Take-Two Interactive. Alle merken zijn van hun eigenaars.',
 
@@ -253,18 +242,8 @@ export const ui = {
     'theme.day': 'Dag',
     'theme.toggle': 'Wissel tussen het nacht- en dagthema',
 
-    'countdown.suffix': 'TOT GTA VI',
-    'countdown.days': 'D',
-    'countdown.hours': 'U',
-    'countdown.minutes': 'M',
-    'countdown.daysOne': 'dag',
-    'countdown.daysMany': 'dagen',
-    'countdown.hoursOne': 'uur',
-    'countdown.hoursMany': 'uur',
-    'countdown.minutesOne': 'minuut',
-    'countdown.minutesMany': 'minuten',
-    'countdown.aria':
-      '{d} {du}, {h} {hu} en {m} {mu} tot de release van GTA VI op 19 november 2026',
+    'release.out': 'NU UIT',
+    'release.aria': 'GTA VI is uit sinds 19 november 2026',
 
     'footer.copyright': '© {y} megamundo.be',
     'footer.app': 'App Store',
@@ -356,8 +335,8 @@ export const ui = {
 
   fr: {
     'site.homeTitle': 'Megamundo - Le hub d’actualités GTA 6',
-    'site.description': 'Un site de fans indépendant qui compte les jours jusqu’à Grand Theft Auto VI.',
-    'site.tagline': 'Un site de fans indépendant sur Grand Theft Auto, en route vers GTA VI.',
+    'site.description': 'Un site de fans indépendant avec l’actualité de Grand Theft Auto VI.',
+    'site.tagline': 'Un site de fans indépendant sur Grand Theft Auto, avec l’actualité de GTA VI.',
     'site.disclaimer':
       'Site de fans indépendant. Sans lien avec Rockstar Games ni Take-Two Interactive. Toutes les marques appartiennent à leurs propriétaires.',
 
@@ -408,18 +387,8 @@ export const ui = {
     'theme.day': 'Jour',
     'theme.toggle': 'Basculer entre le thème nuit et jour',
 
-    'countdown.suffix': 'AVANT GTA VI',
-    'countdown.days': 'J',
-    'countdown.hours': 'H',
-    'countdown.minutes': 'M',
-    'countdown.daysOne': 'jour',
-    'countdown.daysMany': 'jours',
-    'countdown.hoursOne': 'heure',
-    'countdown.hoursMany': 'heures',
-    'countdown.minutesOne': 'minute',
-    'countdown.minutesMany': 'minutes',
-    'countdown.aria':
-      '{d} {du}, {h} {hu} et {m} {mu} avant la sortie de GTA VI le 19 novembre 2026',
+    'release.out': 'DISPONIBLE',
+    'release.aria': 'GTA VI est disponible depuis le 19 novembre 2026',
 
     'footer.copyright': '© {y} megamundo.be',
     'footer.app': 'App Store',
@@ -511,8 +480,8 @@ export const ui = {
 
   es: {
     'site.homeTitle': 'Megamundo - Centro de noticias de GTA 6',
-    'site.description': 'Un sitio de fans independiente que cuenta los días hasta Grand Theft Auto VI.',
-    'site.tagline': 'Un sitio de fans independiente sobre Grand Theft Auto, camino a GTA VI.',
+    'site.description': 'Un sitio de fans independiente con noticias de Grand Theft Auto VI.',
+    'site.tagline': 'Un sitio de fans independiente sobre Grand Theft Auto, con noticias de GTA VI.',
     'site.disclaimer':
       'Sitio de fans independiente. Sin vínculo con Rockstar Games ni Take-Two Interactive. Todas las marcas pertenecen a sus propietarios.',
 
@@ -563,18 +532,8 @@ export const ui = {
     'theme.day': 'Día',
     'theme.toggle': 'Cambiar entre el tema noche y día',
 
-    'countdown.suffix': 'HASTA GTA VI',
-    'countdown.days': 'D',
-    'countdown.hours': 'H',
-    'countdown.minutes': 'M',
-    'countdown.daysOne': 'día',
-    'countdown.daysMany': 'días',
-    'countdown.hoursOne': 'hora',
-    'countdown.hoursMany': 'horas',
-    'countdown.minutesOne': 'minuto',
-    'countdown.minutesMany': 'minutos',
-    'countdown.aria':
-      '{d} {du}, {h} {hu} y {m} {mu} hasta el lanzamiento de GTA VI el 19 de noviembre de 2026',
+    'release.out': 'YA DISPONIBLE',
+    'release.aria': 'GTA VI está disponible desde el 19 de noviembre de 2026',
 
     'footer.copyright': '© {y} megamundo.be',
     'footer.app': 'App Store',
@@ -666,8 +625,8 @@ export const ui = {
 
   it: {
     'site.homeTitle': 'Megamundo - Hub di notizie su GTA 6',
-    'site.description': 'Un sito di fan indipendente che conta i giorni fino a Grand Theft Auto VI.',
-    'site.tagline': 'Un sito di fan indipendente su Grand Theft Auto, in attesa di GTA VI.',
+    'site.description': 'Un sito di fan indipendente con le notizie su Grand Theft Auto VI.',
+    'site.tagline': 'Un sito di fan indipendente su Grand Theft Auto, con le notizie su GTA VI.',
     'site.disclaimer':
       'Sito di fan indipendente. Nessun legame con Rockstar Games o Take-Two Interactive. Tutti i marchi appartengono ai rispettivi proprietari.',
 
@@ -718,18 +677,8 @@ export const ui = {
     'theme.day': 'Giorno',
     'theme.toggle': 'Passa dal tema notte a quello giorno',
 
-    'countdown.suffix': 'A GTA VI',
-    'countdown.days': 'G',
-    'countdown.hours': 'O',
-    'countdown.minutes': 'M',
-    'countdown.daysOne': 'giorno',
-    'countdown.daysMany': 'giorni',
-    'countdown.hoursOne': 'ora',
-    'countdown.hoursMany': 'ore',
-    'countdown.minutesOne': 'minuto',
-    'countdown.minutesMany': 'minuti',
-    'countdown.aria':
-      '{d} {du}, {h} {hu} e {m} {mu} all’uscita di GTA VI il 19 novembre 2026',
+    'release.out': 'DISPONIBILE',
+    'release.aria': 'GTA VI è disponibile dal 19 novembre 2026',
 
     'footer.copyright': '© {y} megamundo.be',
     'footer.app': 'App Store',
@@ -821,8 +770,8 @@ export const ui = {
 
   de: {
     'site.homeTitle': 'Megamundo - GTA 6 News-Hub',
-    'site.description': 'Eine unabhängige GTA-Fanseite, die bis Grand Theft Auto VI zählt.',
-    'site.tagline': 'Eine unabhängige Fanseite über Grand Theft Auto, auf dem Weg zu GTA VI.',
+    'site.description': 'Eine unabhängige GTA-Fanseite mit News zu Grand Theft Auto VI.',
+    'site.tagline': 'Eine unabhängige Fanseite über Grand Theft Auto, mit News zu GTA VI.',
     'site.disclaimer':
       'Unabhängige Fanseite. Keine Verbindung zu Rockstar Games oder Take-Two Interactive. Alle Marken gehören ihren Eigentümern.',
 
@@ -873,18 +822,8 @@ export const ui = {
     'theme.day': 'Tag',
     'theme.toggle': 'Zwischen Nacht- und Tagthema wechseln',
 
-    'countdown.suffix': 'BIS GTA VI',
-    'countdown.days': 'T',
-    'countdown.hours': 'S',
-    'countdown.minutes': 'M',
-    'countdown.daysOne': 'Tag',
-    'countdown.daysMany': 'Tage',
-    'countdown.hoursOne': 'Stunde',
-    'countdown.hoursMany': 'Stunden',
-    'countdown.minutesOne': 'Minute',
-    'countdown.minutesMany': 'Minuten',
-    'countdown.aria':
-      '{d} {du}, {h} {hu} und {m} {mu} bis zum Release von GTA VI am 19. November 2026',
+    'release.out': 'JETZT ERHÄLTLICH',
+    'release.aria': 'GTA VI ist seit dem 19. November 2026 erhältlich',
 
     'footer.copyright': '© {y} megamundo.be',
     'footer.app': 'App Store',

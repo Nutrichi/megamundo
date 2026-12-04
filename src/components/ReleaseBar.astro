@@ -1,0 +1,141 @@
+---
+/*
+ * De balk onder de koptekst (PROJECT_SPEC.md §5.4). Tot de release van
+ * 19 november 2026 was dit de aftelbalk; sinds 4 december 2026 zegt hij
+ * dat GTA VI uit is (Nutri koos "OUT NOW" boven een teller van dagen sinds
+ * de release en boven helemaal weg).
+ *
+ * Zelfde plek, hoogte en kleuren als de aftelbalk, met rechts nog altijd de
+ * categoriefilters of de subtabs van Game. Geen script: er tikt niets meer.
+ */
+import type { Locale } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+import { releaseDate } from '../config/site';
+
+interface Props {
+  locale: Locale;
+  /** Compacte variant voor de postpagina: kleiner en gecentreerd. */
+  compact?: boolean;
+}
+
+const { locale, compact = false } = Astro.props;
+const t = useTranslations(locale);
+
+/* 19.11.2026, zoals het label van de aftelbalk het schreef, in elke taal. */
+const d = new Date(releaseDate);
+const shortDate = [
+  String(d.getUTCDate()).padStart(2, '0'),
+  String(d.getUTCMonth() + 1).padStart(2, '0'),
+  d.getUTCFullYear(),
+].join('.');
+---
+
+<div class:list={['mm-countdown', { 'is-compact': compact }]}>
+  <div class="mm-countdown__inner">
+    <p class="mm-sr">{t('release.aria')}</p>
+    <p class="mm-release" aria-hidden="true">
+      <span class="mm-release__game">GTA VI</span>
+      <span class="mm-release__out">{t('release.out')}</span>
+      <time class="mm-release__date mm-nums" datetime={releaseDate.slice(0, 10)}>{shortDate}</time>
+    </p>
+
+    <div class="mm-countdown__slot"><slot /></div>
+  </div>
+</div>
+
+<style>
+  .mm-countdown {
+    /*
+     * Blijft samen met de koptekst bovenaan staan (11 september 2026), maar
+     * pint zichzelf niet vast: dat doet de omhulling `.mm-top` in
+     * BaseLayout.
+     */
+    background: var(--mm-bar);
+    border-top: 1px solid var(--mm-border);
+    border-bottom: 1px solid var(--mm-border);
+  }
+
+  .mm-countdown__inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: var(--mm-max);
+    margin: 0 auto;
+    padding: 9px 26px;
+  }
+
+  .mm-release {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .mm-release__game,
+  .mm-release__date {
+    font-family: var(--mm-display);
+    font-size: 13px;
+    letter-spacing: .2em;
+    color: var(--mm-muted);
+  }
+
+  /*
+   * Zelfde letter, maat en gloed als de dagen van de aftelbalk. Nooit
+   * kleiner dan 24 px: daaronder haalt roze met gloed geen 4,5:1 (zie de
+   * aftelbalk, 11 september 2026).
+   */
+  .mm-release__out {
+    font-family: var(--mm-display);
+    font-size: 26px;
+    line-height: 1;
+    letter-spacing: .06em;
+    color: var(--mm-accent-pink);
+    text-shadow: var(--mm-glow-days);
+    animation: mmFlicker 4s ease-in-out infinite;
+  }
+
+  .mm-countdown__slot {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* --- Compact: de postpagina --- */
+  .is-compact .mm-countdown__inner {
+    justify-content: center;
+    padding: 7px 26px;
+  }
+
+  .is-compact .mm-release__out { font-size: 24px; }
+  .is-compact .mm-release__game,
+  .is-compact .mm-release__date { font-size: 11px; }
+  .is-compact .mm-countdown__slot { margin-left: 0; }
+
+  /* --- Mobiel: gecentreerd, filters op een eigen regel --- */
+  @media (max-width: 899px) {
+    .mm-countdown__inner {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+    }
+
+    .mm-release { gap: 10px; }
+    .mm-release__out { font-size: 24px; }
+    .mm-release__game,
+    .mm-release__date { font-size: 11.5px; letter-spacing: .16em; }
+
+    .mm-countdown__slot {
+      margin-left: 0;
+      flex-basis: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mm-release__out { animation: none; }
+  }
+</style>

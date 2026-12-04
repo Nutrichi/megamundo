@@ -17,7 +17,7 @@ import { getNav, isCurrent } from '../config/nav';
 import { ga4Id, appStoreId } from '../config/site';
 import Header from '../components/Header.astro';
 import MobileMenu from '../components/MobileMenu.astro';
-import CountdownBar from '../components/CountdownBar.astro';
+import ReleaseBar from '../components/ReleaseBar.astro';
 import CategoryFilter from '../components/CategoryFilter.astro';
 import GameTabs from '../components/GameTabs.astro';
 import SpectrumBar from '../components/SpectrumBar.astro';
@@ -274,10 +274,10 @@ gtag('config', '${ga4Id}');`;
     <div class="mm-top">
       <Header locale={locale} nav={nav} pathname={pathname} />
       {countdown && (
-        <CountdownBar locale={locale} compact={compactCountdown && !hasGameTabs}>
+        <ReleaseBar locale={locale} compact={compactCountdown && !hasGameTabs}>
           {filter && <CategoryFilter locale={locale} />}
           {hasGameTabs && <GameTabs locale={locale} tabs={gameTabs} pathname={pathname} />}
-        </CountdownBar>
+        </ReleaseBar>
       )}
     </div>
 

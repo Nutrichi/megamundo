@@ -45,11 +45,20 @@ export const GET: APIRoute = async ({ params, site }) => {
          niet via `new URL`, want die zet de accolades om in %7B en %7D. */
       tiles: `${base.origin}${map.tileUrl}`,
       /* [[minY, minX], [maxY, maxX]], y omhoog, zoals Leaflet het noteert. */
+      /* Alleen de hoek linksboven telt: (-16384, 16384), zie data/map.ts. */
       fullBounds: map.fullBounds,
+      /* Hoe ver je mag slepen (sinds 4 december 2026, gta6map.io). */
+      sheetBounds: map.sheetBounds,
       islandBounds: map.islandBounds,
       minZoom: map.minZoom,
       maxZoom: map.maxZoom,
+      /* Het niveau waarop één kaarteenheid één pixel is. */
       maxNativeZoom: map.maxNativeZoom,
+      /* Het diepste niveau met tegels (één eenheid is daar twee pixels). */
+      maxTileZoom: map.maxTileZoom,
+      seaColor: map.seaColor,
+      /* De plaatsen op de kaart staan in een eigen bestand. */
+      poi: `${base.origin}/api/v1/${lang}/map.json`,
       credit: map.credit,
     },
     regions: regions.map((region) => ({

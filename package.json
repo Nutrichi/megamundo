@@ -13,7 +13,8 @@
     "check": "astro check",
     "new-post": "node scripts/new-post.mjs",
     "translate": "node scripts/translate.mjs",
-    "map:update": "node scripts/update-map.mjs",
+    "map:check": "python3 scripts/update_gta6map.py --check",
+    "map:update": "python3 scripts/update_gta6map.py",
     "feeds": "node scripts/fetch-feeds.mjs",
     "astro": "astro"
   },

@@ -19,7 +19,8 @@
 import type { Locale } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
 import {
-  credit, fullBounds, islandBounds, maxNativeZoom, maxZoom, minZoom, tileUrl, version,
+  credit, fullBounds, islandBounds, maxNativeZoom, maxTileZoom, maxZoom, minZoom,
+  seaColor, sheetBounds, tileUrl, version,
 } from '../data/map';
 
 export type MapRegion = {
@@ -46,6 +47,17 @@ const config = {
   tileUrl,
   bounds: islandBounds,
   fullBounds,
+  sheetBounds,
+  maxTileZoom,
+  /* De plaatsen (gta6map.io) komen pas binnen als de kaart opent. */
+  poiUrl: `/api/v1/${locale}/map.json`,
+  iconBase: '/map/icons/',
+  text: {
+    places: t('map.places'),
+    showAll: t('map.showAll'),
+    hideAll: t('map.hideAll'),
+    close: t('map.close'),
+  },
   minZoom,
   maxZoom,
   maxNativeZoom,
@@ -59,7 +71,7 @@ const config = {
 };
 ---
 
-<div class:list={['mm-map', fill && 'is-fill']}>
+<div class:list={['mm-map', fill && 'is-fill']} style={`--mm-sea: ${seaColor}`}>
   <div
     class="mm-map__canvas"
     id="mm-map"
@@ -75,7 +87,6 @@ const config = {
 
   <p class="mm-map__credit">
     {t('map.credit')
-      .replace('{map}', credit.mapName)
       .split('{site}')[0]}<a
       href={credit.siteUrl}
       rel="noopener nofollow"
@@ -105,7 +116,7 @@ const config = {
     border: 1px solid var(--mm-border);
     border-radius: var(--mm-r-card);
     overflow: hidden;
-    background: #0b1d2e; /* het water van de kaart, zodat laden niet flikkert */
+    background: var(--mm-sea); /* het water van de kaart, zodat laden niet flikkert */
   }
 
   .mm-map__noscript {
@@ -144,7 +155,7 @@ const config = {
   .mm-map__canvas :global(.leaflet-container) {
     width: 100%;
     height: 100%;
-    background: #0b1d2e;
+    background: var(--mm-sea);
     font-family: var(--mm-text);
     outline: none;
   }
@@ -176,6 +187,18 @@ const config = {
   }
 
   .mm-map__canvas :global(.leaflet-control-attribution) { display: none; }
+  /*
+   * Op een zoomniveau tussen twee hele in (zoomSnap 0.25) rekt de browser de
+   * tegels op en rondt hij af, en dan lopen er dunne lichte naden door de
+   * kaart. Een halve pixel overlap dekt die af. Leaflet 1.9 tekent tegels met
+   * mix-blend-mode plus-lighter, en dan telt die overlap op tot een lichte
+   * lijn; dus gewoon over elkaar heen tekenen.
+   */
+  .mm-map__canvas :global(.leaflet-tile-container img.leaflet-tile) {
+    width: 256.5px !important;
+    height: 256.5px !important;
+    mix-blend-mode: normal;
+  }
 
   /* Het klikvlak van een gebied: onzichtbaar tot je erover gaat. */
   .mm-map__canvas :global(.mm-zone) {
@@ -208,6 +231,125 @@ const config = {
     transition: opacity .16s ease;
   }
 
+
+  /* --- De plaatsen (gta6map.io) --- */
+  .mm-map__canvas :global(.mm-place-dot) {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--mm-accent-pink);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #05131f;
+  }
+  .mm-map__canvas :global(.mm-place-label) {
+    font-family: var(--mm-display);
+    font-size: 13px;
+    letter-spacing: .08em;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow: 0 0 3px #05131f, 0 0 8px #05131f;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .mm-map__canvas :global(.mm-place-label) { transform: translate(-50%, -50%); width: max-content !important; }
+  .mm-map__canvas :global(.mm-place-label.is-landmark) {
+    font-family: var(--mm-text);
+    font-size: 11px;
+    letter-spacing: .02em;
+    text-transform: none;
+  }
+  .mm-map__canvas :global(.mm-place-popup .leaflet-popup-content-wrapper) {
+    background: var(--mm-raised);
+    color: var(--mm-ink);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-r-field);
+    box-shadow: none;
+  }
+  .mm-map__canvas :global(.mm-place-popup .leaflet-popup-tip) { background: var(--mm-raised); }
+  .mm-map__canvas :global(.mm-place-popup .leaflet-popup-content) {
+    margin: 8px 12px;
+    display: grid;
+    gap: 2px;
+    font-family: var(--mm-text);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .mm-map__canvas :global(.mm-place-popup span) { color: var(--mm-muted); font-size: 12px; }
+
+  .mm-map__canvas :global(.mm-places) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    font-family: var(--mm-text);
+  }
+  .mm-map__canvas :global(.mm-places button) {
+    font: inherit;
+    cursor: pointer;
+  }
+  .mm-map__canvas :global(.mm-places__toggle) {
+    height: 34px;
+    padding: 0 14px;
+    background: var(--mm-raised);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-r-field);
+    color: var(--mm-ink);
+    font-size: 13px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    transition: var(--mm-transition);
+  }
+  .mm-map__canvas :global(.mm-places__toggle:hover),
+  .mm-map__canvas :global(.mm-places__toggle[aria-expanded='true']) { border-color: var(--mm-accent-cyan); }
+  .mm-map__canvas :global(.mm-places__panel) {
+    width: min(300px, calc(100vw - 80px));
+    max-height: min(60vh, 520px);
+    display: flex;
+    flex-direction: column;
+    background: var(--mm-raised);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-r-field);
+    color: var(--mm-ink);
+  }
+  .mm-map__canvas :global(.mm-places__panel[hidden]) { display: none; }
+  .mm-map__canvas :global(.mm-places__bar) {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border-bottom: 1px solid var(--mm-border);
+  }
+  .mm-map__canvas :global(.mm-places__bar button) {
+    padding: 4px 8px;
+    background: none;
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-r-field);
+    color: var(--mm-ink);
+    font-size: 12px;
+  }
+  .mm-map__canvas :global(.mm-places__bar button:hover) { border-color: var(--mm-accent-cyan); }
+  .mm-map__canvas :global(.mm-places__close) { margin-left: auto; font-size: 16px !important; line-height: 1; }
+  .mm-map__canvas :global(.mm-places__list) { overflow-y: auto; padding: 4px 8px 8px; }
+  .mm-map__canvas :global(.mm-places__group) { border: 0; margin: 0; padding: 6px 0 0; }
+  .mm-map__canvas :global(.mm-places__group legend) {
+    padding: 4px 0;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--mm-muted);
+  }
+  .mm-map__canvas :global(.mm-places__cat) {
+    display: grid;
+    grid-template-columns: auto 20px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .mm-map__canvas :global(.mm-places__cat input) { accent-color: var(--mm-accent-pink); margin: 0; }
+  .mm-map__canvas :global(.mm-places__cat .mm-place-dot) { width: 12px; height: 12px; margin: 0 4px; }
+  .mm-map__canvas :global(.mm-places__cat small) { color: var(--mm-muted); font-size: 11px; }
   .mm-map__canvas :global(.mm-zone-label::before) { display: none; }
 </style>
 
@@ -234,6 +376,11 @@ const config = {
     minZoom: number;
     maxZoom: number;
     maxNativeZoom: number;
+    maxTileZoom: number;
+    sheetBounds: [[number, number], [number, number]];
+    poiUrl: string;
+    iconBase: string;
+    text: { places: string; showAll: string; hideAll: string; close: string };
     regions: Region[];
   };
 
@@ -243,8 +390,8 @@ const config = {
     const config: Config = JSON.parse(host.dataset.config);
     /** Waar de kaart op opent. */
     const island = L.latLngBounds(config.bounds[0], config.bounds[1]);
-    /** Hoe ver je mag slepen: het hele blad, paneel inbegrepen. */
-    const sheet = L.latLngBounds(config.fullBounds[0], config.fullBounds[1]);
+    /** Hoe ver je mag slepen: zover als er tegels zijn. */
+    const sheet = L.latLngBounds(config.sheetBounds[0], config.sheetBounds[1]);
 
     /*
      * Een eigen plat coördinatenstelsel.
@@ -295,6 +442,10 @@ const config = {
       maxBounds: sheet,
       // Stevig terugveren, zodat je niet het zwart naast de kaart in sleept.
       maxBoundsViscosity: 1,
+      /* Fijnere stappen, zodat het eiland bij het openen het kader vult:
+         met hele stappen opende het op een telefoon op de helft. */
+      zoomSnap: 0.25,
+      zoomDelta: 1,
       zoomControl: false,
       attributionControl: false,
       // Scrollen op de pagina mag niet per ongeluk de kaart zoomen.
@@ -304,7 +455,8 @@ const config = {
     L.tileLayer(config.tileUrl, {
       minZoom: config.minZoom,
       maxZoom: config.maxZoom,
-      maxNativeZoom: config.maxNativeZoom,
+      /* Niveau 7 bestaat echt (gta6map.io); daarboven rekt Leaflet op. */
+      maxNativeZoom: config.maxTileZoom,
       noWrap: true,
       bounds: sheet,
       // Zonder dit zie je de naden tussen de tegels op sommige zooms.
@@ -399,7 +551,7 @@ const config = {
      * de kaart zelf te klein zijn om te lezen. Zodra je inzoomt neemt de
      * kaart dat over en zouden ze dubbel staan, dus dan gaan ze weg.
      */
-    const LABEL_UNTIL = 3;
+    const LABEL_UNTIL = 2;
 
     const syncLabels = () => {
       const show = map.getZoom() <= LABEL_UNTIL;
@@ -430,5 +582,163 @@ const config = {
       item.addEventListener('focus', on);
       item.addEventListener('blur', off);
     });
+
+    /* --- De plaatsen (gta6map.io) --- */
+    type Category = {
+      id: string; group: string; name: string; icon: string | null;
+      minZoom: number | null; label: boolean; count: number;
+    };
+    type Poi = {
+      groups: { id: string; name: string }[];
+      categories: Category[];
+      markers: [string, string, number, number, string][];
+    };
+
+    /*
+     * Welke categorieën aan staan, onthouden per toestel. Staat er niets,
+     * dan staat alles aan. We bewaren wat UIT staat: komt er bij een update
+     * een categorie bij, dan is die meteen zichtbaar.
+     */
+    const OFF_KEY = 'mm-map-off';
+    const off = new Set<string>(JSON.parse(localStorage.getItem(OFF_KEY) ?? '[]'));
+    const saveOff = () => localStorage.setItem(OFF_KEY, JSON.stringify([...off]));
+
+    const esc = (text: string) => text.replace(/[&<>"]/g, (c) => `&${({ '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' } as Record<string, string>)[c]};`);
+
+    fetch(config.poiUrl)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((poi: Poi | null) => { if (poi) addPlaces(poi); })
+      .catch(() => { /* zonder plaatsen blijft de kaart gewoon werken */ });
+
+    function addPlaces(poi: Poi) {
+      const cats = new Map(poi.categories.map((c) => [c.id, c]));
+      const icons = new Map<string, L.Icon | L.DivIcon>();
+      const iconFor = (cat: Category) => {
+        let icon = icons.get(cat.id);
+        if (!icon) {
+          icon = cat.label
+            ? L.divIcon({ className: `mm-place-label is-${cat.id}`, html: '', iconSize: [0, 0] })
+            : cat.icon
+              ? L.icon({ iconUrl: config.iconBase + cat.icon, iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -12] })
+              : L.divIcon({ className: 'mm-place-dot', iconSize: [14, 14], iconAnchor: [7, 7] });
+          icons.set(cat.id, icon);
+        }
+        return icon;
+      };
+
+      /*
+       * Vierduizend markers tegelijk op de kaart maakt slepen traag. Dus
+       * alleen wat in beeld is, met een rand, en pas vanaf het zoomniveau
+       * dat gta6map.io per categorie opgeeft, en nooit onder niveau 3:
+       * uitgezoomd bedekten bijna tweeduizend iconen het hele eiland, en
+       * daar horen de namen van de gebieden. Plaatsnamen komen vanaf
+       * niveau 3, bezienswaardigheden vanaf 5.
+       */
+      const FIRST_ZOOM = 3;
+      const LABEL_FROM: Record<string, number> = { 'city-town': 3, landmark: 5 };
+      const live = new Map<string, L.Marker>();
+      const layer = L.layerGroup().addTo(map);
+
+      const make = (m: Poi['markers'][number], cat: Category) => {
+        const [, , x, y, name] = m;
+        const marker = L.marker([y, x], {
+          icon: iconFor(cat),
+          title: cat.label ? '' : name,
+          keyboard: !cat.label,
+          interactive: !cat.label,
+        });
+        if (cat.label) {
+          marker.options.icon = L.divIcon({
+            className: `mm-place-label is-${cat.id}`,
+            html: esc(name),
+            iconSize: [0, 0],
+          });
+        } else {
+          marker.bindPopup(
+            `<strong>${esc(name)}</strong><span>${esc(cat.name)}</span>`,
+            { className: 'mm-place-popup', closeButton: false },
+          );
+        }
+        return marker;
+      };
+
+      const sync = () => {
+        const z = map.getZoom();
+        const view = map.getBounds().pad(0.25);
+        const want = new Set<string>();
+        for (const m of poi.markers) {
+          const cat = cats.get(m[1]);
+          if (!cat || off.has(cat.id)) continue;
+          const from = cat.label ? (LABEL_FROM[cat.id] ?? 3) : Math.max(FIRST_ZOOM, cat.minZoom ?? 0);
+          if (z < from) continue;
+          if (!view.contains([m[3], m[2]])) continue;
+          want.add(m[0]);
+          if (!live.has(m[0])) {
+            const marker = make(m, cat);
+            live.set(m[0], marker);
+            layer.addLayer(marker);
+          }
+        }
+        for (const [id, marker] of live) {
+          if (!want.has(id)) { layer.removeLayer(marker); live.delete(id); }
+        }
+      };
+      map.on('moveend zoomend', sync);
+      sync();
+
+      /* --- Het paneel met categorieën --- */
+      const Panel = L.Control.extend({
+        onAdd() {
+          const box = L.DomUtil.create('div', 'mm-places');
+          L.DomEvent.disableClickPropagation(box);
+          L.DomEvent.disableScrollPropagation(box);
+          const groups = poi.groups.map((g) => {
+            const items = poi.categories.filter((c) => c.group === g.id && !c.label);
+            if (!items.length) return '';
+            return `<fieldset class="mm-places__group"><legend>${esc(g.name)}</legend>${items.map((c) => `
+              <label class="mm-places__cat">
+                <input type="checkbox" value="${c.id}"${off.has(c.id) ? '' : ' checked'}>
+                ${c.icon ? `<img src="${config.iconBase}${c.icon}" alt="" width="20" height="20" loading="lazy">` : '<i class="mm-place-dot" aria-hidden="true"></i>'}
+                <span>${esc(c.name)}</span><small>${c.count}</small>
+              </label>`).join('')}</fieldset>`;
+          }).join('');
+          box.innerHTML = `
+            <button type="button" class="mm-places__toggle" aria-expanded="false">${esc(config.text.places)}</button>
+            <div class="mm-places__panel" hidden>
+              <div class="mm-places__bar">
+                <button type="button" data-all="1">${esc(config.text.showAll)}</button>
+                <button type="button" data-all="0">${esc(config.text.hideAll)}</button>
+                <button type="button" class="mm-places__close" aria-label="${esc(config.text.close)}">×</button>
+              </div>
+              <div class="mm-places__list">${groups}</div>
+            </div>`;
+          const toggle = box.querySelector<HTMLButtonElement>('.mm-places__toggle')!;
+          const panel = box.querySelector<HTMLElement>('.mm-places__panel')!;
+          const open = (yes: boolean) => {
+            panel.hidden = !yes;
+            toggle.setAttribute('aria-expanded', String(yes));
+          };
+          toggle.addEventListener('click', () => open(panel.hidden));
+          box.querySelector('.mm-places__close')!.addEventListener('click', () => open(false));
+          box.addEventListener('change', (event) => {
+            const input = event.target as HTMLInputElement;
+            if (input.checked) off.delete(input.value); else off.add(input.value);
+            saveOff(); sync();
+          });
+          box.querySelectorAll<HTMLButtonElement>('[data-all]').forEach((button) => {
+            button.addEventListener('click', () => {
+              const show = button.dataset.all === '1';
+              box.querySelectorAll<HTMLInputElement>('.mm-places__cat input').forEach((input) => {
+                input.checked = show;
+                if (show) off.delete(input.value); else off.add(input.value);
+              });
+              saveOff(); sync();
+            });
+          });
+          return box;
+        },
+      });
+      new Panel({ position: 'topright' }).addTo(map);
+    }
   }
 </script>

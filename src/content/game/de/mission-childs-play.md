@@ -6,7 +6,7 @@ section: missions
 order: 76
 chapter: 4
 chapterName: "Vice City, Baby"
-people: ["Rafa"]
+people: ["Rafa de León Navarro"]
 manual: true
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"

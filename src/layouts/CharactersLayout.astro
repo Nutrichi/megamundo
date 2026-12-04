@@ -28,7 +28,9 @@ const characters = await getCharacters(locale);
 
 const groups = [
   { key: 'leads', label: t('characters.leads'), items: characters.filter((c) => c.lead) },
-  { key: 'others', label: t('characters.others'), items: characters.filter((c) => !c.lead) },
+  { key: 'others', label: t('characters.others'), items: characters.filter((c) => !c.lead && c.images.length > 0) },
+  /* Sinds 4 december 2026: de bijpersonages zonder officieel beeld, compact. */
+  { key: 'more', label: t('characters.more'), items: characters.filter((c) => !c.lead && c.images.length === 0) },
 ].filter((group) => group.items.length > 0);
 
 /* De broodkruimel als gestructureerde data (§17), zoals bij de kaart. */
@@ -56,7 +58,7 @@ const jsonLd = {
         <section class="mm-cast__group" aria-labelledby={`mm-cast-${group.key}`}>
           <h2 class="mm-cast__head" id={`mm-cast-${group.key}`}>{group.label}</h2>
 
-          <ul class:list={['mm-cast__list', { 'is-leads': leads }]}>
+          <ul class:list={['mm-cast__list', { 'is-leads': leads, 'is-more': group.key === 'more' }]}>
             {group.items.map((character) => (
               <li>
                 <a class:list={['mm-cast__item', { 'is-lead': character.lead }]} href={character.href}>
@@ -135,6 +137,16 @@ const jsonLd = {
   .mm-cast__list.is-leads {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   }
+
+  /* De bijpersonages zonder beeld: kleiner, meer per rij. */
+  .mm-cast__list.is-more {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 8px;
+  }
+  .is-more .mm-cast__body { padding: 10px 14px 12px; gap: 12px; }
+  .is-more .mm-cast__mono { width: 36px; height: 36px; font-size: 16px; }
+  .is-more .mm-cast__name { font-size: 18px; }
+  .is-more .mm-cast__desc { font-size: 13px; line-height: 1.45; }
 
   .mm-cast__item {
     display: flex;

@@ -11,9 +11,9 @@ korte zinnen, niet overgenomen tekst.
 
 Titels van missies en hoofdstukken blijven Engels: zo heten ze in de game.
 
-Een bestaand bestand met `video:` houdt die video: het script leest hem en
-schrijft hem terug. Zo kan Nutri's video per missie in het bestand blijven
-staan als het script opnieuw draait.
+Een video bij een missie: zet `video: "https://youtu.be/..."` in het Engelse
+bestand (src/content/game/en/mission-<naam>.md) en draai dit script; het
+zet de video in alle zes talen en houdt hem bij een volgende run vast.
 
 Gebruik: python3 scripts/gen_missions.py
 """
@@ -48,19 +48,19 @@ MISSIONS = [
     ('Clean Up After Donnie', 1, ['Donnie']),
     ('Down to Earth', 1, ['Brian Heder']),
     ('Clear Skies', 1, ['Donnie']),
-    ('Day Release', 1, ['Mattia', 'Kat']),
+    ('Day Release', 1, ['Mattia Tauro', 'Kat Rosselli']),
     ('Swamped', 1, ['Brian Heder']),
     ('Don Gone', 1, ['Donnie']),
     ('Recalibration', 1, ['Lucia Caminos']),
-    ('Tourist Trap', 1, ['Mattia']),
+    ('Tourist Trap', 1, ['Mattia Tauro']),
     ('Home Sweet Home', 1, []),
     ('Discharge Time', 1, []),
     ("What's in the Bag?", 2, []),
     ('Ambulance Chaser', 2, []),
     ('Just Moved In', 2, []),
     ("Girls' Trip", 2, []),
-    ('Moses', 2, ['Moses']),
-    ('Daily Driver', 2, ['Moses']),
+    ('Moses', 2, ['Moses Watkins']),
+    ('Daily Driver', 2, ['Moses Watkins']),
     ('Slam Dunk', 2, []),
     ('Breakfast Run', 2, ['Jason Duval']),
     ('Coffee Break', 2, []),
@@ -70,10 +70,10 @@ MISSIONS = [
     ("Dealer's Choice", 3, ["Dre'Quan Priest"]),
     ('Meet the Heders', 3, ['Brian Heder', 'Lori Heder']),
     ('Dubious Provenance', 3, []),
-    ('Mami Knows Best', 3, ['Mia']),
-    ('South Leonida Real Estate', 3, ['Mia']),
-    ('Tyrone', 3, ['Tyrone']),
-    ('Here, Kitty Kitty', 3, ['Tyrone']),
+    ('Mami Knows Best', 3, ['Mia Caminos']),
+    ('South Leonida Real Estate', 3, ['Mia Caminos']),
+    ('Tyrone', 3, ['Tyrone Russo']),
+    ('Here, Kitty Kitty', 3, ['Tyrone Russo']),
     ('Car Service', 3, ['Raul Bautista']),
     ('Top Billing', 3, ['Real Dimez']),
     ('Boobie Time', 3, ['Boobie Ike']),
@@ -81,7 +81,7 @@ MISSIONS = [
     ('Caught Slipping', 3, []),
     ('Crosstown Traffic', 3, ['Raul Bautista', 'Karim']),
     ('Credit Check', 3, ['Raul Bautista']),
-    ('Steal the Zorrusso for Randy', 3, ['Randy']),
+    ('Steal the Zorrusso for Randy', 3, ['Randy Kozlov']),
     ('Sinfrontera National Bank', 3, ['Raul Bautista']),
     ('Security Expert', 3, []),
     ('Ride or Die', 3, ["Dre'Quan Priest"]),
@@ -101,26 +101,26 @@ MISSIONS = [
     ('Photo/Shoot', 4, []),
     ('Making Gainz', 4, ['Raul Bautista']),
     ('Watch It', 4, ["Dre'Quan Priest"]),
-    ('Cash Injections', 4, ['Nate']),
+    ('Cash Injections', 4, ['Nate Bozer']),
     ('Amateur Hour', 4, []),
-    ('Dirty Work', 4, ['Raina']),
+    ('Dirty Work', 4, ['Raina Koleva']),
     ('Too Much Baggage', 4, []),
     ('Adventures in Babysitting', 4, ['Andrés de León']),
     ('Fresh Evidence', 4, ["Dre'Quan Priest"]),
-    ('Power Play', 4, ['Kordell']),
-    ("Child's Play", 4, ['Rafa']),
+    ('Power Play', 4, ['Kordell Grant']),
+    ("Child's Play", 4, ['Rafa de León Navarro']),
     ('Headliners', 4, []),
     ('Close Surveillance', 4, []),
     ('Delivery Method', 4, ['Andrea']),
-    ('Team Building', 4, ['Kordell']),
+    ('Team Building', 4, ['Kordell Grant']),
     ('Fully Catered', 4, []),
-    ('VCIA Takedown', 4, ['Nate', 'Kordell']),
+    ('VCIA Takedown', 4, ['Nate Bozer', 'Kordell Grant']),
     ('Sunset', 4, []),
     ('Starting from Zero', 4, []),
     ('Bird in the Hand', 5, []),
     ('Taking Liberties', 5, []),
-    ('VC Baby', 5, ['Mattia']),
-    ('Doggie Bag', 5, ['Vinny']),
+    ('VC Baby', 5, ['Mattia Tauro']),
+    ('Doggie Bag', 5, ['Vinny Capsik']),
     ('Operation Savage Glory', 5, []),
     ('Protective Custody', 5, ['Abe Gonzalez']),
     ('The End of the Road', 5, []),
@@ -258,9 +258,11 @@ def main():
         for i, lang in enumerate(LANGS):
             t = T[lang]
             path = os.path.join(ROOT, 'src', 'content', 'game', lang, slug + '.md')
+            # De video staat in het Engelse bestand en gaat naar alle talen.
+            en_path = os.path.join(ROOT, 'src', 'content', 'game', 'en', slug + '.md')
             video = ''
-            if os.path.exists(path):
-                m = re.search(r'^video: "?([^"\n]+)"?$', open(path).read(), re.M)
+            if os.path.exists(en_path):
+                m = re.search(r'^video: "?([^"\n]+)"?$', open(en_path).read(), re.M)
                 video = m.group(1) if m else ''
             body = [t['p1'].format(t=title, n=n, c=chapter, cn=cn)]
             if n == 1:

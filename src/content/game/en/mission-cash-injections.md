@@ -6,7 +6,7 @@ section: missions
 order: 69
 chapter: 4
 chapterName: "Vice City, Baby"
-people: ["Nate"]
+people: ["Nate Bozer"]
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"
 draft: false

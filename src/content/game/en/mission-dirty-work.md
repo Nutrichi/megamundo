@@ -6,7 +6,7 @@ section: missions
 order: 71
 chapter: 4
 chapterName: "Vice City, Baby"
-people: ["Raina"]
+people: ["Raina Koleva"]
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"
 draft: false

@@ -6,7 +6,7 @@ section: missions
 order: 80
 chapter: 4
 chapterName: "Vice City, Baby"
-people: ["Kordell"]
+people: ["Kordell Grant"]
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"
 draft: false

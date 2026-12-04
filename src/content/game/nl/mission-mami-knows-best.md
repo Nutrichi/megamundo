@@ -6,7 +6,7 @@ section: missions
 order: 38
 chapter: 3
 chapterName: "Tits Ass Drug Money"
-people: ["Mia"]
+people: ["Mia Caminos"]
 manual: true
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"

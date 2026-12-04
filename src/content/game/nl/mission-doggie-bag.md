@@ -6,7 +6,7 @@ section: missions
 order: 88
 chapter: 5
 chapterName: "Top of the World, Ma"
-people: ["Vinny"]
+people: ["Vinny Capsik"]
 manual: true
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"

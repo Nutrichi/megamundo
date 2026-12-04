@@ -6,7 +6,7 @@ section: missions
 order: 40
 chapter: 3
 chapterName: "Tits Ass Drug Money"
-people: ["Tyrone"]
+people: ["Tyrone Russo"]
 manual: true
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"

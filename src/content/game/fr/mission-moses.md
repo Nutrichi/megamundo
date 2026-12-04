@@ -6,7 +6,7 @@ section: missions
 order: 27
 chapter: 2
 chapterName: "Paradise Lost"
-people: ["Moses"]
+people: ["Moses Watkins"]
 manual: true
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"

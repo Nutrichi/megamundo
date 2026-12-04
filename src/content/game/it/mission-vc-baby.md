@@ -6,7 +6,7 @@ section: missions
 order: 87
 chapter: 5
 chapterName: "Top of the World, Ma"
-people: ["Mattia"]
+people: ["Mattia Tauro"]
 manual: true
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"

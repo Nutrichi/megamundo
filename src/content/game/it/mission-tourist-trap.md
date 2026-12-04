@@ -6,7 +6,7 @@ section: missions
 order: 20
 chapter: 1
 chapterName: "Just Like Paradise"
-people: ["Mattia"]
+people: ["Mattia Tauro"]
 manual: true
 source: "GTA Bites"
 sourceUrl: "https://www.gtabites.com/missions"

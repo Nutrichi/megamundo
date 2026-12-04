@@ -9,6 +9,7 @@ import { localizePath, useTranslations } from '../i18n/utils';
 import { byChapter, getMissions } from '../lib/missions';
 import { breadcrumbJsonLd } from '../lib/structured-data';
 import BaseLayout from './BaseLayout.astro';
+import { social } from '../config/site';
 
 interface Props {
   locale: Locale;
@@ -51,6 +52,13 @@ const jsonLd = {
     <h1 class="mm-missions__title">{t('missions.title')}</h1>
     <p class="mm-missions__intro">{t('missions.description')}</p>
 
+    {social.appStore && (
+      <a class="mm-appcard" href={social.appStore} rel="noopener" data-mm-app-cta>
+        <span>{t('app.missions')}</span>
+        <em>{t('app.cta')}</em>
+      </a>
+    )}
+
     <div class="mm-missions__chapters">
       {chapters.map((chapter) => (
         <section class="mm-missions__chapter" aria-labelledby={`mm-ch-${chapter.number}`}>
@@ -81,6 +89,16 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  .mm-appcard {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    margin: 18px 0; padding: 14px 16px;
+    border: 1px solid var(--mm-accent-pink); border-radius: var(--mm-r-card);
+    background: linear-gradient(135deg, rgba(217,59,161,.16), rgba(61,197,217,.10));
+    transition: var(--mm-transition);
+  }
+  .mm-appcard:hover { box-shadow: var(--mm-glow-pill); }
+  .mm-appcard span { font-size: 14.5px; color: var(--mm-body); }
+  .mm-appcard em { font-style: normal; font-weight: 600; font-size: 14px; color: var(--mm-accent-pink); white-space: nowrap; }
   .mm-missions { padding: 8px 0 40px; }
   .mm-missions__title {
     font-size: 44px;

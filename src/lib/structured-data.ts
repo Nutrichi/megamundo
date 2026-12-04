@@ -58,3 +58,25 @@ export function publisherJsonLd(site: URL | undefined) {
     logo: { '@type': 'ImageObject', url: absolute('/assets/icon-192.png', site) },
   };
 }
+
+/**
+ * De app (sinds december 2026): MobileApplication, zodat zoekmachines en
+ * taalmodellen weten dat er een app is en waar ze staat. Gratis, met de
+ * eenmalige aankoop Megamundo+ als aanbod.
+ */
+export function appJsonLd(appStore: string, description: string, site: URL | undefined) {
+  return {
+    '@type': 'MobileApplication',
+    name: 'Megamundo',
+    operatingSystem: 'iOS, iPadOS',
+    applicationCategory: 'ReferenceApplication',
+    description,
+    url: appStore,
+    downloadUrl: appStore,
+    publisher: publisherJsonLd(site),
+    offers: [
+      { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      { '@type': 'Offer', name: 'Megamundo+', price: '4.99', priceCurrency: 'EUR' },
+    ],
+  };
+}

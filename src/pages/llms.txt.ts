@@ -12,6 +12,7 @@ import type { APIRoute } from 'astro';
 import { getPosts } from '../lib/posts';
 import { getRegions } from '../lib/regions';
 import { getCharacters } from '../lib/characters';
+import { social } from '../config/site';
 import { getClips, getStreams } from '../lib/feeds';
 import { defaultLocale, localeNames, locales, ui } from '../i18n/ui';
 import { localizePath } from '../i18n/utils';
@@ -33,6 +34,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...(characters.length
       ? [`- [${en['characters.title']}](${url('/game/characters/')}): ${en['characters.description']}`]
       : []),
+    `- [${en['missions.title']}](${url('/game/missions/')}): ${en['missions.description']}`,
     ...(clips
       ? [`- [${en['clips.title']}](${url('/clips/')}): ${en['clips.description'].replace('{h}', String(clips.rules.windowHours))}`]
       : []),
@@ -49,6 +51,10 @@ export const GET: APIRoute = async ({ site }) => {
     `Every page exists in ${locales.length} languages: ${locales
       .map((locale) => `${localeNames[locale]} (${url(localizePath('', locale))})`)
       .join(', ')}. Posts are written in English and translated. Place names on the map are never translated.`,
+    '',
+    '## App',
+    '',
+    `- [Megamundo on the App Store](${social.appStore}): ${en['app.description']} Free; the one-time purchase Megamundo+ unlocks every collectible and activity on the map, checking them off, and the 100% checklist.`,
     '',
     '## Sections',
     '',

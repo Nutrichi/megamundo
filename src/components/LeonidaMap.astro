@@ -18,6 +18,8 @@
  */
 import type { Locale } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
+import { mapPoi } from '../lib/map-poi';
+import { social } from '../config/site';
 import {
   credit, fullBounds, islandBounds, maxNativeZoom, maxTileZoom, maxZoom, minZoom,
   seaColor, sheetBounds, tileUrl, version,
@@ -42,6 +44,19 @@ interface Props {
 const { locale, regions, fill = false } = Astro.props;
 const t = useTranslations(locale);
 
+/*
+ * De zijbalk naar het voorbeeld van gta6map.io (december 2026): zoeken,
+ * per groep de categorieën aan of uit, een blok voor de app en de gebieden.
+ * Op de server opgebouwd, zodat de categorieën en aantallen ook zonder
+ * JavaScript leesbaar zijn voor bezoekers en zoekmachines.
+ */
+const poi = mapPoi(locale);
+const total = poi.markers.length;
+const groups = poi.groups
+  .map((group) => ({ ...group, items: poi.categories.filter((c) => c.group === group.id && !c.label) }))
+  .filter((group) => group.items.length > 0);
+const appHref = social.appStore && (locale === 'nl' || locale === 'fr') ? `${social.appStore}?l=${locale}` : social.appStore;
+
 /** Alles wat het script nodig heeft, in één attribuut. */
 const config = {
   tileUrl,
@@ -53,10 +68,7 @@ const config = {
   poiUrl: `/api/v1/${locale}/map.json`,
   iconBase: '/map/icons/',
   text: {
-    places: t('map.places'),
-    showAll: t('map.showAll'),
-    hideAll: t('map.hideAll'),
-    close: t('map.close'),
+    noResults: t('map.noResults'),
   },
   minZoom,
   maxZoom,
@@ -72,6 +84,69 @@ const config = {
 ---
 
 <div class:list={['mm-map', fill && 'is-fill']} style={`--mm-sea: ${seaColor}`}>
+  <aside class="mm-side" aria-label={t('map.categories')} data-mm-side>
+    <label class="mm-side__search">
+      <span class="mm-visually-hidden">{t('map.search')}</span>
+      <input type="search" placeholder={t('map.search')} autocomplete="off" data-mm-mapsearch />
+    </label>
+    <ul class="mm-side__results" data-mm-mapresults hidden></ul>
+
+    <div class="mm-side__bar">
+      <button type="button" data-all="1">{t('map.showAll')}</button>
+      <button type="button" data-all="0">{t('map.hideAll')}</button>
+      <span class="mm-side__total">{t('map.count').replace('{n}', total.toLocaleString(locale))}</span>
+    </div>
+
+    <div class="mm-side__groups" data-mm-cats>
+      {groups.map((group, i) => (
+        <details class="mm-side__group" open={i < 2}>
+          <summary>
+            <span>{group.name}</span>
+            <small>{group.items.reduce((n, c) => n + c.count, 0)}</small>
+          </summary>
+          <ul>
+            {group.items.map((c) => (
+              <li>
+                <label class="mm-side__cat">
+                  <input type="checkbox" value={c.id} checked />
+                  {c.icon
+                    ? <img src={`/map/icons/${c.icon}`} alt="" width="22" height="22" loading="lazy" />
+                    : <i class="mm-place-dot" aria-hidden="true"></i>}
+                  <span>{c.name}</span>
+                  <small>{c.count}</small>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+
+    {appHref && (
+      <a class="mm-side__app" href={appHref} rel="noopener" data-mm-app-cta>
+        <strong>{t('map.appTitle')}</strong>
+        <span>{t('map.appText')}</span>
+        <em>{t('map.appCta')}</em>
+      </a>
+    )}
+
+    {regions.length > 0 && (
+      <details class="mm-side__group mm-side__areas">
+        <summary><span>{t('map.areas')}</span><small>{regions.length}</small></summary>
+        <ul>
+          {regions.map((region) => (
+            <li><a href={region.href}>{region.title}</a></li>
+          ))}
+        </ul>
+      </details>
+    )}
+
+    <p class="mm-map__credit">
+      {t('map.credit').split('{site}')[0]}<a href={credit.siteUrl} rel="noopener nofollow" target="_blank">{credit.siteName}</a>{t('map.credit').split('{site}')[1] ?? ''}
+      {' '}<span class="mm-map__version">{version}</span>
+    </p>
+  </aside>
+
   <div
     class="mm-map__canvas"
     id="mm-map"
@@ -84,25 +159,102 @@ const config = {
       <p class="mm-map__noscript">{t('map.noscript')}</p>
     </noscript>
   </div>
-
-  <p class="mm-map__credit">
-    {t('map.credit')
-      .split('{site}')[0]}<a
-      href={credit.siteUrl}
-      rel="noopener nofollow"
-      target="_blank"
-    >{credit.siteName}</a>{t('map.credit').split('{site}')[1] ?? ''}
-    {' '}<span class="mm-map__version">{version}</span>
-  </p>
 </div>
 
 <style>
   .mm-map {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 16px;
     min-width: 0;
   }
+
+  /* --- De zijbalk --- */
+  .mm-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  /* Niets in de zijbalk krimpt: de zijbalk scrollt zelf. */
+  .mm-side > * { flex-shrink: 0; }
+  .mm-side__search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    background: var(--mm-raised);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-r-field);
+    color: var(--mm-ink);
+    font: inherit;
+    font-size: 14px;
+  }
+  .mm-side__search input:focus { outline: none; border-color: var(--mm-accent-cyan); }
+  .mm-side__results {
+    list-style: none; margin: 0; padding: 4px;
+    max-height: 280px; overflow-y: auto;
+    background: var(--mm-raised);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-r-field);
+  }
+  .mm-side__results[hidden] { display: none; }
+  .mm-side__results :global(button) {
+    display: grid; grid-template-columns: 20px 1fr; gap: 2px 10px; align-items: center;
+    width: 100%; padding: 6px 8px; text-align: left;
+    background: none; border: 0; border-radius: 8px; color: var(--mm-ink); font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .mm-side__results :global(button:hover) { background: var(--mm-chip, rgba(255,255,255,.06)); }
+  .mm-side__results :global(small) { grid-column: 2; color: var(--mm-muted); font-size: 11px; }
+  .mm-side__results :global(p) { padding: 6px 8px; font-size: 13px; color: var(--mm-muted); }
+  .mm-side__bar { display: flex; align-items: center; gap: 6px; }
+  .mm-side__bar button {
+    padding: 5px 10px; background: none; color: var(--mm-ink); font: inherit; font-size: 12px; cursor: pointer;
+    border: 1px solid var(--mm-border); border-radius: var(--mm-r-field); transition: var(--mm-transition);
+  }
+  .mm-side__bar button:hover { border-color: var(--mm-accent-cyan); }
+  .mm-side__total { margin-left: auto; font-size: 12px; color: var(--mm-muted); }
+  .mm-side__groups { display: flex; flex-direction: column; gap: 8px; }
+  .mm-side__group {
+    background: var(--mm-raised);
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-r-field);
+  }
+  .mm-side__group summary {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 10px 12px; cursor: pointer; list-style: none;
+    font-family: var(--mm-display); font-size: 17px; letter-spacing: .08em; color: var(--mm-ink);
+  }
+  .mm-side__group summary::-webkit-details-marker { display: none; }
+  .mm-side__group summary::after { content: '›'; margin-left: 8px; color: var(--mm-muted); transition: transform .15s ease; }
+  .mm-side__group[open] summary::after { transform: rotate(90deg); }
+  .mm-side__group summary small { margin-left: auto; font-family: var(--mm-text); font-size: 12px; letter-spacing: 0; color: var(--mm-muted); }
+  .mm-side__group ul { list-style: none; margin: 0; padding: 0 8px 8px; }
+  .mm-side__cat {
+    display: grid; grid-template-columns: auto 22px 1fr auto; align-items: center; gap: 8px;
+    padding: 4px 4px; border-radius: 8px; font-size: 13.5px; cursor: pointer;
+  }
+  .mm-side__cat:hover { background: rgba(255,255,255,.04); }
+  .mm-side__cat input { accent-color: var(--mm-accent-pink); margin: 0; }
+  .mm-side__cat:has(input:not(:checked)) { opacity: .5; }
+  .mm-side__cat .mm-place-dot { width: 12px; height: 12px; margin: 0 5px; }
+  .mm-side__cat small { color: var(--mm-muted); font-size: 11.5px; }
+  .mm-side__areas a { display: block; padding: 4px 4px; font-size: 13.5px; color: var(--mm-body); }
+  .mm-side__areas a:hover { color: var(--mm-accent-cyan); }
+  .mm-side__app {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--mm-accent-pink);
+    border-radius: var(--mm-r-field);
+    background: linear-gradient(135deg, rgba(217,59,161,.16), rgba(61,197,217,.10));
+    transition: var(--mm-transition);
+  }
+  .mm-side__app:hover { box-shadow: var(--mm-glow-pill); }
+  .mm-side__app strong { font-family: var(--mm-display); font-size: 19px; letter-spacing: .06em; color: var(--mm-ink); font-weight: 400; }
+  .mm-side__app span { font-size: 13px; line-height: 1.45; color: var(--mm-body); }
+  .mm-side__app em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--mm-accent-pink); }
+  .mm-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   .mm-map__canvas {
     /*
@@ -140,8 +292,15 @@ const config = {
    * grens klapte hij op een telefoon dicht tot niets.
    */
   @media (min-width: 1100px) {
-    .is-fill { flex: 1 1 auto; min-height: 0; }
-    .is-fill .mm-map__canvas { height: auto; flex: 1 1 auto; min-height: 0; }
+    .is-fill { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+    .is-fill .mm-map__canvas { height: auto; min-height: 0; }
+  }
+
+  /* Smaller: eerst de kaart, de zijbalk eronder. */
+  @media (max-width: 1099px) {
+    .mm-map { grid-template-columns: minmax(0, 1fr); }
+    .mm-side { order: 2; overflow: visible; padding-right: 0; }
+    .mm-map__canvas { order: 1; }
   }
 
   @media (max-width: 899px) {
@@ -380,7 +539,7 @@ const config = {
     sheetBounds: [[number, number], [number, number]];
     poiUrl: string;
     iconBase: string;
-    text: { places: string; showAll: string; hideAll: string; close: string };
+    text: { noResults: string };
     regions: Region[];
   };
 
@@ -504,84 +663,8 @@ const config = {
     host.addEventListener('mouseenter', () => map.scrollWheelZoom.enable());
     host.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
 
-    /* --- De gebieden --- */
-    const zones = new Map<string, L.Polygon>();
-    const labels: L.Marker[] = [];
-
-    for (const region of config.regions) {
-      if (region.polygon && region.polygon.length > 2) {
-        const zone = L.polygon(region.polygon as L.LatLngExpression[], {
-          className: 'mm-zone',
-          // Leaflet zet zelf kleuren op het pad; die halen we hier weg zodat
-          // de CSS erboven het alleen heeft.
-          color: 'transparent',
-          fillColor: 'transparent',
-          weight: 2,
-        }).addTo(map);
-
-        zone.on('click', () => { window.location.href = region.href; });
-        zone.on('keypress', (event: any) => {
-          if (event.originalEvent?.key === 'Enter') window.location.href = region.href;
-        });
-
-        const el = () => (zone as any).getElement() as SVGElement | null;
-        zone.on('mouseover', () => el()?.classList.add('is-active'));
-        zone.on('mouseout', () => el()?.classList.remove('is-active'));
-
-        zones.set(region.slug, zone);
-      }
-
-      if (region.labelAt) {
-        labels.push(
-          L.marker(region.labelAt as L.LatLngExpression, {
-            interactive: false,
-            keyboard: false,
-            icon: L.divIcon({
-              className: 'mm-zone-label',
-              html: region.title.toUpperCase(),
-              iconSize: [0, 0],
-            }),
-          }).addTo(map),
-        );
-      }
-    }
-
-    /*
-     * Onze eigen namen zijn er voor het uitgezoomde beeld, waar de namen op
-     * de kaart zelf te klein zijn om te lezen. Zodra je inzoomt neemt de
-     * kaart dat over en zouden ze dubbel staan, dus dan gaan ze weg.
-     */
-    const LABEL_UNTIL = 2;
-
-    const syncLabels = () => {
-      const show = map.getZoom() <= LABEL_UNTIL;
-      for (const label of labels) {
-        const el = label.getElement();
-        if (el) el.style.opacity = show ? '1' : '0';
-      }
-    };
-
-    map.on('zoomend', syncLabels);
-    syncLabels();
-
-    /*
-     * De lijst naast de kaart en de kaart zelf wijzen naar elkaar: ga je
-     * over een naam in de lijst, dan licht het gebied op.
-     */
-    document.querySelectorAll<HTMLElement>('[data-mm-region]').forEach((item) => {
-      const slug = item.dataset.mmRegion ?? '';
-      const zone = zones.get(slug);
-      if (!zone) return;
-
-      const el = () => (zone as any).getElement() as SVGElement | null;
-      const on = () => el()?.classList.add('is-active');
-      const off = () => el()?.classList.remove('is-active');
-
-      item.addEventListener('mouseenter', on);
-      item.addEventListener('mouseleave', off);
-      item.addEventListener('focus', on);
-      item.addEventListener('blur', off);
-    });
+    /* De gebieden staan niet meer op de kaart (december 2026); ze staan als
+       links in de zijbalk. */
 
     /* --- De plaatsen (gta6map.io) --- */
     type Category = {
@@ -686,59 +769,64 @@ const config = {
       map.on('moveend zoomend', sync);
       sync();
 
-      /* --- Het paneel met categorieën --- */
-      const Panel = L.Control.extend({
-        onAdd() {
-          const box = L.DomUtil.create('div', 'mm-places');
-          L.DomEvent.disableClickPropagation(box);
-          L.DomEvent.disableScrollPropagation(box);
-          const groups = poi.groups.map((g) => {
-            const items = poi.categories.filter((c) => c.group === g.id && !c.label);
-            if (!items.length) return '';
-            return `<fieldset class="mm-places__group"><legend>${esc(g.name)}</legend>${items.map((c) => `
-              <label class="mm-places__cat">
-                <input type="checkbox" value="${c.id}"${off.has(c.id) ? '' : ' checked'}>
-                ${c.icon ? `<img src="${config.iconBase}${c.icon}" alt="" width="20" height="20" loading="lazy">` : '<i class="mm-place-dot" aria-hidden="true"></i>'}
-                <span>${esc(c.name)}</span><small>${c.count}</small>
-              </label>`).join('')}</fieldset>`;
-          }).join('');
-          box.innerHTML = `
-            <button type="button" class="mm-places__toggle" aria-expanded="false">${esc(config.text.places)}</button>
-            <div class="mm-places__panel" hidden>
-              <div class="mm-places__bar">
-                <button type="button" data-all="1">${esc(config.text.showAll)}</button>
-                <button type="button" data-all="0">${esc(config.text.hideAll)}</button>
-                <button type="button" class="mm-places__close" aria-label="${esc(config.text.close)}">×</button>
-              </div>
-              <div class="mm-places__list">${groups}</div>
-            </div>`;
-          const toggle = box.querySelector<HTMLButtonElement>('.mm-places__toggle')!;
-          const panel = box.querySelector<HTMLElement>('.mm-places__panel')!;
-          const open = (yes: boolean) => {
-            panel.hidden = !yes;
-            toggle.setAttribute('aria-expanded', String(yes));
-          };
-          toggle.addEventListener('click', () => open(panel.hidden !== false));
-          box.querySelector('.mm-places__close')!.addEventListener('click', () => open(false));
-          box.addEventListener('change', (event) => {
-            const input = event.target as HTMLInputElement;
-            if (input.checked) off.delete(input.value); else off.add(input.value);
-            saveOff(); sync();
-          });
-          box.querySelectorAll<HTMLButtonElement>('[data-all]').forEach((button) => {
-            button.addEventListener('click', () => {
-              const show = button.dataset.all === '1';
-              box.querySelectorAll<HTMLInputElement>('.mm-places__cat input').forEach((input) => {
-                input.checked = show;
-                if (show) off.delete(input.value); else off.add(input.value);
-              });
-              saveOff(); sync();
-            });
-          });
-          return box;
-        },
+      /* --- De zijbalk: categorieën aan of uit --- */
+      const side = document.querySelector<HTMLElement>('[data-mm-side]');
+      const boxes = side ? [...side.querySelectorAll<HTMLInputElement>('[data-mm-cats] input')] : [];
+      for (const box of boxes) box.checked = !off.has(box.value);
+      side?.querySelector('[data-mm-cats]')?.addEventListener('change', (event) => {
+        const input = event.target as HTMLInputElement;
+        if (input.checked) off.delete(input.value); else off.add(input.value);
+        saveOff(); sync();
       });
-      new Panel({ position: 'topright' }).addTo(map);
+      side?.querySelectorAll<HTMLButtonElement>('[data-all]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const show = button.dataset.all === '1';
+          for (const box of boxes) {
+            box.checked = show;
+            if (show) off.delete(box.value); else off.add(box.value);
+          }
+          saveOff(); sync();
+        });
+      });
+
+      /* --- Zoeken op naam: naar de plaats vliegen en ze openen --- */
+      const search = side?.querySelector<HTMLInputElement>('[data-mm-mapsearch]');
+      const results = side?.querySelector<HTMLElement>('[data-mm-mapresults]');
+      const show = (m: Poi['markers'][number]) => {
+        const cat = cats.get(m[1]);
+        if (!cat) return;
+        if (off.has(cat.id)) {
+          off.delete(cat.id); saveOff();
+          const box = boxes.find((b) => b.value === cat.id);
+          if (box) box.checked = true;
+        }
+        map.once('moveend', () => {
+          sync();
+          live.get(m[0])?.openPopup();
+        });
+        map.setView([m[3], m[2]], Math.max(map.getZoom(), 5.5));
+        if (window.innerWidth < 1100) host?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      search?.addEventListener('input', () => {
+        if (!results) return;
+        const needle = search.value.trim().toLowerCase();
+        if (needle.length < 2) { results.hidden = true; results.innerHTML = ''; return; }
+        const hits = poi.markers.filter((m) => {
+          const cat = cats.get(m[1]);
+          return m[4].toLowerCase().includes(needle) || (cat?.name.toLowerCase().includes(needle) ?? false);
+        }).slice(0, 60);
+        results.hidden = false;
+        results.innerHTML = hits.length
+          ? hits.map((m, i) => {
+            const cat = cats.get(m[1])!;
+            const icon = cat.icon ? `<img src="${config.iconBase}${cat.icon}" alt="" width="20" height="20">` : '<i class="mm-place-dot"></i>';
+            return `<li><button type="button" data-hit="${i}">${icon}<span>${esc(m[4])}</span><small>${esc(cat.name)}</small></button></li>`;
+          }).join('')
+          : `<li><p>${esc(config.text.noResults)}</p></li>`;
+        results.querySelectorAll<HTMLButtonElement>('[data-hit]').forEach((button) => {
+          button.addEventListener('click', () => show(hits[Number(button.dataset.hit)]));
+        });
+      });
     }
   }
 </script>

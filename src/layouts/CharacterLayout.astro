@@ -136,14 +136,8 @@ const jsonLd = {
       </section>
     )}
 
-    {character.source && (
-      <p class="mm-character__source" data-pagefind-ignore>
-        {t('post.source')}{' '}
-        {character.sourceUrl ? (
-          <a href={character.sourceUrl} rel="noopener nofollow" target="_blank">{character.source}</a>
-        ) : character.source}
-      </p>
-    )}
+    {/* Geen bronregel meer op personagepagina's (Nutri, 5 december 2026);
+        de bron blijft in de frontmatter staan. */}
 
     <p class="mm-character__back" data-pagefind-ignore>
       <a href={castPath}>{t('characters.back')}</a>

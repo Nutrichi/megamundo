@@ -12,6 +12,7 @@ import type { Locale } from '../i18n/ui';
 import { localizePath, useTranslations } from '../i18n/utils';
 import { render } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import { social } from '../config/site';
 import { breadcrumbJsonLd } from '../lib/structured-data';
 
 interface Props {
@@ -94,6 +95,13 @@ const jsonLd = {
       </p>
     )}
 
+    {social.appStore && (
+      <a class="mm-appcard" href={social.appStore} rel="noopener" data-mm-app-cta>
+        <span>{t('app.missions')}</span>
+        <em>{t('app.cta')}</em>
+      </a>
+    )}
+
     <nav class="mm-mission__pager" data-pagefind-ignore>
       {prev ? <a href={prev.href}><small>{t('missions.prev')}</small>{prev.number}. {prev.title}</a> : <span />}
       {next ? <a href={next.href} class="is-next"><small>{t('missions.next')}</small>{next.number}. {next.title}</a> : <span />}
@@ -117,6 +125,16 @@ const jsonLd = {
 </script>
 
 <style>
+  .mm-appcard {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    margin: 18px 0; padding: 14px 16px;
+    border: 1px solid var(--mm-accent-pink); border-radius: var(--mm-r-card);
+    background: linear-gradient(135deg, rgba(217,59,161,.16), rgba(61,197,217,.10));
+    transition: var(--mm-transition);
+  }
+  .mm-appcard:hover { box-shadow: var(--mm-glow-pill); }
+  .mm-appcard span { font-size: 14.5px; color: var(--mm-body); }
+  .mm-appcard em { font-style: normal; font-weight: 600; font-size: 14px; color: var(--mm-accent-pink); white-space: nowrap; }
   .mm-mission { max-width: 760px; margin: 0 auto; padding: 8px 0 40px; }
   .mm-crumb { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; color: var(--mm-muted); }
   .mm-crumb a:hover { color: var(--mm-ink); }

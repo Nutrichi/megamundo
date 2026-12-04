@@ -13,7 +13,9 @@ import FeaturedPost from '../components/FeaturedPost.astro';
 import PostList from '../components/PostList.astro';
 import { getPosts, pickFeatured } from '../lib/posts';
 import { featuredPreload } from '../lib/post-image';
-import { websiteJsonLd } from '../lib/structured-data';
+import { appJsonLd, websiteJsonLd } from '../lib/structured-data';
+import { social } from '../config/site';
+import { useTranslations as appT } from '../i18n/utils';
 
 const locale = 'en' as const;
 const posts = await getPosts(locale);
@@ -31,6 +33,10 @@ const preload = featured?.image ? await featuredPreload(featured.image) : undefi
  * daarbinnen kent Astro zijn eigen `Astro` niet, en dan faalt de build.
  */
 const jsonLd = websiteJsonLd(locale, Astro.site);
+/* De app erbij (december 2026), zodat zoekmachines en taalmodellen hem kennen. */
+const appLd = social.appStore
+  ? { '@context': 'https://schema.org', ...appJsonLd(social.appStore, appT(locale)('app.description'), Astro.site) }
+  : null;
 ---
 
 <BaseLayout locale={locale} filter>
@@ -39,6 +45,7 @@ const jsonLd = websiteJsonLd(locale, Astro.site);
       imagesizes={preload.imagesizes} fetchpriority="high" />
   )}
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(jsonLd)} />
+  {appLd && <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(appLd)} />}
   <HomeGrid
     locale={locale}
     hasFeatured={!!featured}

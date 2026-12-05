@@ -99,8 +99,9 @@ export const GET: APIRoute = async ({ params, site }) => {
       lead: character.lead,
       order: character.order,
       isFallback: character.isFallback,
-      source: character.source ?? null,
-      sourceUrl: character.sourceUrl ?? null,
+      /* Geen bronnen meer in site en app (Nutri, 5 december 2026). */
+      source: null,
+      sourceUrl: null,
       url: absolute(character.href, base),
       paragraphs: paragraphsOf(character.entry.body),
       images: await Promise.all(character.images.map((image) =>

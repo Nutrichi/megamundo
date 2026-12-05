@@ -21,8 +21,8 @@ import { useTranslations } from '../i18n/utils';
 import { mapPoi } from '../lib/map-poi';
 import { social } from '../config/site';
 import {
-  credit, fullBounds, islandBounds, maxNativeZoom, maxTileZoom, maxZoom, minZoom,
-  seaColor, sheetBounds, tileUrl, version,
+  fullBounds, islandBounds, maxNativeZoom, maxTileZoom, maxZoom, minZoom,
+  seaColor, sheetBounds, tileUrl,
 } from '../data/map';
 
 export type MapRegion = {
@@ -141,10 +141,6 @@ const config = {
       </details>
     )}
 
-    <p class="mm-map__credit">
-      {t('map.credit').split('{site}')[0]}<a href={credit.siteUrl} rel="noopener nofollow" target="_blank">{credit.siteName}</a>{t('map.credit').split('{site}')[1] ?? ''}
-      {' '}<span class="mm-map__version">{version}</span>
-    </p>
   </aside>
 
   <div

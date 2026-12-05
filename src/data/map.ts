@@ -71,9 +71,13 @@ export const maxTileZoom = 7;
 /** De kleur van de zee op hun kaart, voor alles buiten de tegels. */
 export const seaColor = '#2f90b0';
 
-/** De bronvermelding onder de kaart. */
+/**
+ * Wat apps tot en met 1.3 onder de kaart tonen. Sinds 5 december 2026 noemen
+ * site en app geen andere kaartsites meer (Nutri), dus hier staat onze eigen
+ * naam. Het veld blijft bestaan: oudere apps lezen het nog.
+ */
 export const credit = {
-  mapName: 'GTA 6 Map',
-  siteName: 'gta6map.io',
-  siteUrl: 'https://gta6map.io',
+  mapName: 'Map of Leonida',
+  siteName: 'megamundo.be',
+  siteUrl: 'https://megamundo.be',
 };

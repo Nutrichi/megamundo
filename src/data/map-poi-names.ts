@@ -71,6 +71,7 @@ export const categoryNames: Record<string, Row> = {
   'noflusher-tag': ['No Flusher tags', 'Tags van No Flusher', 'Tags No Flusher', 'Grafitis de No Flusher', 'Tag di No Flusher', 'No-Flusher-Tags'],
   'book-swap': ['Book swaps', 'Ruilboekenkastjes', "Boîtes à livres", 'Intercambio de libros', 'Scambio libri', 'Bücherschränke'],
   magazine: ['Magazines', 'Tijdschriften', 'Magazines', 'Revistas', 'Riviste', 'Magazine'],
+  'style-magazine': ['Style magazines', 'Stijlmagazines', 'Magazines de mode', 'Revistas de estilo', 'Riviste di stile', 'Stilmagazine'],
   playlist: ['Unique playlists', 'Unieke afspeellijsten', 'Playlists uniques', 'Listas únicas', 'Playlist uniche', 'Einzigartige Playlists'],
   mural: ['Murals', 'Muurschilderingen', 'Fresques murales', 'Murales', 'Murales', 'Wandbilder'],
   meteorite: ['Meteorites', 'Meteorieten', 'Météorites', 'Meteoritos', 'Meteoriti', 'Meteoriten'],

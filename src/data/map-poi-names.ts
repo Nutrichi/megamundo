@@ -78,6 +78,7 @@ export const categoryNames: Record<string, Row> = {
   'cocaine-flamingo': ['Cocaine flamingos', 'Cocaïneflamingo’s', 'Flamants à cocaïne', 'Flamencos de cocaína', 'Fenicotteri di cocaina', 'Kokain-Flamingos'],
   'ahol-street-art': ['Ahol street art', 'Street art van Ahol', "Street art d'Ahol", 'Arte urbano de Ahol', 'Street art di Ahol', 'Street-Art von Ahol'],
   'easter-egg': ['Easter eggs', 'Easter eggs', 'Easter eggs', 'Easter eggs', 'Easter egg', 'Easter Eggs'],
+  'scoop-container': ['Scoop containers', 'Containers van Scoop', 'Conteneurs Scoop', 'Contenedores Scoop', 'Container Scoop', 'Scoop-Container'],
   'yellow-loot-box': ['Yellow loot boxes','Gele buitkisten', 'Caisses de butin jaunes', 'Cajas de botín amarillas', 'Casse bottino gialle', 'Gelbe Beutekisten'],
   'kenton-treasure': ["Kenton's treasures", 'Schatten van Kenton', 'Trésors de Kenton', 'Tesoros de Kenton', 'Tesori di Kenton', 'Kentons Schätze'],
   'underwater-discovery': ['Underwater discoveries', 'Vondsten onder water', 'Découvertes sous-marines', 'Hallazgos submarinos', 'Scoperte subacquee', 'Unterwasserfunde'],

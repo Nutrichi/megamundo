@@ -40,6 +40,7 @@ export const categoryNames: Record<string, Row> = {
   bank: ['Banks', 'Banken', 'Banques', 'Bancos', 'Banche', 'Banken'],
   'big-bank': ['Big banks', 'Grote banken', 'Grandes banques', 'Grandes bancos', 'Grandi banche', 'Großbanken'],
   'gang-operation': ['Illegal operations', 'Illegale operaties', 'Opérations illégales', 'Operaciones ilegales', 'Attività illegali', 'Illegale Geschäfte'],
+  'kitty-litter-lab': ['Kitty Litter labs', 'Labs van Kitty Litter', 'Labos Kitty Litter', 'Laboratorios Kitty Litter', 'Laboratori Kitty Litter', 'Kitty-Litter-Labore'],
   airport: ['Airports & airfields', 'Luchthavens & vliegvelden', 'Aéroports et aérodromes', 'Aeropuertos y aeródromos', 'Aeroporti e aviosuperfici', 'Flughäfen & Flugplätze'],
   garage: ['Garages', 'Garages', 'Garages', 'Garajes', 'Garage', 'Garagen'],
   fence: ['Fences', 'Helers', 'Receleurs', 'Peristas', 'Ricettatori', 'Hehler'],

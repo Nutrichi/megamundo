@@ -57,6 +57,19 @@ def find_bundle():
     sys.exit('Geen script met tegels en plaatsen gevonden: is gta6map.io veranderd?')
 
 
+JS_ESCAPES = {'n': '\n', 't': '\t', 'r': '\r', 'b': '\b', 'f': '\f', 'v': '\v', '0': '\0'}
+
+
+def js_unescape(s):
+    """The value of a JavaScript string literal (without its quotes)."""
+    def one(m):
+        e = m.group(1)
+        if e[0] in 'xu':
+            return chr(int(e[1:], 16))
+        return JS_ESCAPES.get(e, e)
+    return re.sub(r'\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|.)', one, s, flags=re.S)
+
+
 def parse(js):
     m = re.search(r'https://tile\.gta6map\.io/([A-Za-z0-9_.-]+)/\{z\}/\{x\}/\{y\}\.jpg', js)
     if not m:
@@ -64,7 +77,11 @@ def parse(js):
     version = m.group(1)
     start = js.index("JSON.parse('{\"groups\":") + len("JSON.parse('")
     end = js.index("')", start)
-    raw = js[start:end].replace("\\'", "'")
+    # The block is a JavaScript string literal in single quotes: undo its escapes
+    # one by one (\\, \', \n, \xNN, \uNNNN, ...) before reading the JSON. Since
+    # 15 December 2026 a name contains quotes ("I Knew You Would Do This" Note),
+    # which come through as \\" and broke the old replace of \' alone.
+    raw = js_unescape(js[start:end])
     data = json.loads(raw)
     return version, data
 

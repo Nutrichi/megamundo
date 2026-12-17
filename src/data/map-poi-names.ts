@@ -88,6 +88,7 @@ export const categoryNames: Record<string, Row> = {
   'wyman-car': ['Cars for Wyman', 'Auto’s voor Wyman', 'Voitures pour Wyman', 'Coches para Wyman', 'Auto per Wyman', 'Autos für Wyman'],
   'rare-animal': ['Rare animals', 'Zeldzame dieren', 'Animaux rares', 'Animales raros', 'Animali rari', 'Seltene Tiere'],
   'unique-animal': ['Unique animals', 'Unieke dieren', 'Animaux uniques', 'Animales únicos', 'Animali unici', 'Einzigartige Tiere'],
+  'other-animal': ['Other animals', 'Andere dieren', 'Autres animaux', 'Otros animales', 'Altri animali', 'Andere Tiere'],
   'random-event': ['Random events', 'Willekeurige gebeurtenissen', 'Événements aléatoires', 'Eventos aleatorios', 'Eventi casuali', 'Zufallsereignisse'],
   fishing: ['Fishing spots', 'Visplekken', 'Coins de pêche', 'Puntos de pesca', 'Punti di pesca', 'Angelplätze'],
   golf: ['Golf', 'Golf', 'Golf', 'Golf', 'Golf', 'Golf'],

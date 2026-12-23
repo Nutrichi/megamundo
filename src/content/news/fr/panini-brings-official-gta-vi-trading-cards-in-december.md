@@ -5,7 +5,7 @@ date: 2026-12-05T11:15:00+01:00
 category: gta6
 lang: fr
 image: ../../../assets/posts/gta-vi-heat-game-bucks-vs-heat.jpg
-imageAlt: "Le Kaseya Center la nuit vu du ciel, avec Welcome to Vice City VI allumé sur le toit et une lumière rose autour de l'entrée."
+imageAlt: "Les logos des Milwaukee Bucks et du Miami Heat en néon, blanc et rose, sur un ciel de coucher de soleil avec des palmiers."
 source: "Dexerto"
 sourceUrl: "https://www.dexerto.com/gta/rockstar-is-turning-gta-6s-in-game-trading-cards-into-real-collectibles-3431102/"
 tags: ["gta-vi"]
